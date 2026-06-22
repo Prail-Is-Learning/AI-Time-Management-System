@@ -2,7 +2,7 @@
 from rich.console import Console
 from openai import OpenAI
 
-Client = OpenAI(api_key="eGy6zhCp2k83254ZALt0IQEE7qTyV8re")
+Client = OpenAI(api_key="*************************************")
 
 console = Console()
 works = {}
