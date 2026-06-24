@@ -1,12 +1,12 @@
 # Lets start creating the project
 from rich.console import Console
-from openai import OpenAI
+from mistralai.client import Mistral
 
-Client = OpenAI(api_key="eGy6zhCp2k83254ZALt0IQEE7qTyV8re")
+
+# Client = Mistral.client.Mistral(api_key="eGy6zhCp2k83254ZALt0IQEE7qTyV8re")
+Client = Mistral(api_key="Enter your API key here")
 
 console = Console()
-works = {}
-msg = ""
 
 # The System Prompt defines the rules of the system
 system_prompt = """
@@ -25,8 +25,11 @@ Rules:
 Output Format:
 Return only the final schedule formatted as a chronological timeline. Use bold headers for the time blocks. Do not include any introductory or concluding conversational text.
 """
-
+msg = ""
 while True:
+    works = {}
+
+
     # Introduction
     name = input("Enter your full name: ")
     console.print()
@@ -68,6 +71,7 @@ while True:
     console.print()
 
     total_time = input("Enter the total time you have available for these works (in hours): ")
+    start_time = input("Enter the start time for your schedule (e.g., 9:00 AM): ")
 
     # Managing time for works
     console.print(
@@ -77,25 +81,29 @@ while True:
 
     for w, d in works.items():
         msg += f"Work: {w}, Duration: {d['duration']} mins, Priority: {d['priority']}\n"
-        
-    response = Client.responses.create(
-        model="gpt-4o-mini",
-        input=[
+    response = Client.chat.complete(
+        model="mistral-small-latest",
+        messages=[
             {
                 "role": "system",
                 "content": system_prompt
             },
             {
                 "role": "user",
-                "content": f"Here are the tasks I need to complete:\n{msg}\nTotal available time: {total_time} hours."
+                "content": msg + f"Total available time: {total_time} hours, Start Time: {start_time}. Please create an optimized schedule for these tasks."
             }
         ]
-
     )
     print()
     console.print("[bold green]Here is your optimized schedule:[/bold green]")
     print()
-    console.print(response.output_text)
+
+    if not response.choices:
+        console.print("[red]No schedule was returned by the AI service.[/red]")
+        continue
+
+    schedule_text = response.choices[0].message.content
+    console.print(schedule_text)
     agn = input("Are you satisfied with the schedule? (y/n): ").strip().lower()
     if agn == "y":
         console.print("[bold green]Great! Good luck with your tasks![/bold green]")
