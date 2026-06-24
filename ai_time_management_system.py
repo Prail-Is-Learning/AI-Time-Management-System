@@ -3,8 +3,12 @@ from rich.console import Console
 from mistralai.client import Mistral
 
 
+
 # Client = Mistral.client.Mistral(api_key="eGy6zhCp2k83254ZALt0IQEE7qTyV8re")
 Client = Mistral(api_key="Enter your API key here")
+
+Client = OpenAI(api_key="*************************************")
+
 
 console = Console()
 
